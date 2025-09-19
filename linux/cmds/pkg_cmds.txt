@@ -1,0 +1,26 @@
+# 查找包
+dpkg -l | grep mesa
+# dpkg -i 不会处理依赖，仍然会被apt管理
+dpkg -i mesa-libgallium_24.2.8-1ubuntu1~24.04.1_amd64.deb
+# 查看指定的文件属于哪个包
+dpkg -S /usr/lib/x86_64-linux-gnu/libGL.so
+
+apt install -f
+apt install ./mesa-libgallium_24.2.8-1ubuntu1~24.04.1_amd64.deb
+apt remove --purge 'mesa*'
+
+# -E 会使用当前环境变量，比如http_proxy
+sudo -E apt install clangd-20
+
+# 锁定包，不让升级
+apt-mark hold $(dpkg -l | grep ros-jazzy | awk '{print $2}')
+apt-mark showhold | grep ros-jazzy
+
+#下载并安装ros密钥文件
+curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.asc | sudo tee /etc/apt/trusted.gpg.d/ros.asc > /dev/null
+
+#Oibaf PPA 是由社区维护的一个 Ubuntu 第三方软件源，提供 最新开发版本的开源图形驱动（主要针对 Mesa, Gallium, LLVM, DRI, Vulkan, VDPAU, 等）：
+add-apt-repository ppa:oibaf/graphics-drivers
+ppa-purge ppa:oibaf/graphics-drivers
+
+

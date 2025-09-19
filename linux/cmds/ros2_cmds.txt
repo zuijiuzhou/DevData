@@ -1,0 +1,27 @@
+
+
+ros2 launch moveit_setup_assistant setup_assistant.launch.py
+ros2 launch abb_irb1600_10_145_moveit_config demo.launch.py publish_robot_description:='True' publish_robot_description_semantic:='True' use_sim_time:=true
+ros2 launch abb_1600_10_145_moveit_config demo.launch.py publish_robot_description:='True' publish_robot_description_semantic:='True' use_sim_time:=true
+
+ros2 run moveit_kinematics auto_create_ikfast_moveit_plugin.sh --iktype Transform6D abb_irb1600_10_145.urdf arm base_link Proj
+ros2 run moveit_kinematics auto_create_ikfast_moveit_plugin.sh --iktype Transform6D abb_1600_10_145.urdf arm base_link link6
+ros2 run moveit_kinematics auto_create_ikfast_moveit_plugin.sh --iktype Transform6D autoscan2000.urdf arm base_link Proj
+
+ros2 pkg create abb_1600_10_145_description --build-type ament_cmake
+
+sudo -E colcon build --merge-install
+sudo -E colcon build --merge-install --packages-skip rviz_ogre_vendor
+sudo -E colcon build --merge-install --packages-select rviz_ogre_vendor
+
+sudo  colcon build --merge-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+sudo  colcon build --merge-install --packages-select rviz_common  --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+sudo  colcon build --build-base build/rel --install-base install/rel --merge-install --event-handlers console_cohesion+ --cmake-args -DCMAKE_BUILD_TYPE=Release
+sudo  colcon build --build-base build/dbg --install-base install/dbg --merge-install --event-handlers console_cohesion+ --cmake-args -DCMAKE_BUILD_TYPE=Debug
+
+# 初始化ros依赖
+sudo-E rosdep init
+
+sudo cp /opt/opensrc/ros2_jazzy/install/lib/librviz_common.so ./librviz_common.so
+sudo cp /opt/opensrc/ros2_jazzy/install/lib/libinteractive_markers.so ./libinteractive_markers.so

@@ -1,0 +1,13 @@
+# 导入导出wsl
+wsl --export Ubuntu2404_dev F:\linux\wsl\ubuntu_with_ros\ubuntu2404_250910.tar
+wsl --import Ubuntu2404 d:\vms\wsl\Ubuntu2404 F:\linux\wsl\ubuntu_with_ros\ubuntu2404_250819.tar --version 2
+
+#VHDX整理
+diskpart
+select vdisk file="D:\vms\wsl\Ubuntu2404_dev\ext4.vhdx"
+compact vdisk
+exit
+
+#VHDX整理
+Optimize-VHD -Path 'D:\vms\wsl\Ubuntu2404\ext4.vhdx' -Mode Full
+

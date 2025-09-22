@@ -1,0 +1,117 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "colcon: build (Debug)",
+            "type": "shell",
+            "command": "colcon",
+            // "options": {
+            //     "shell": {}
+            // },
+            "args": [
+                "build",
+                //--------------
+                "--parallel-workers",
+                "1",
+                //--------------
+                // "--merge-install",
+                // "--symlink-install",
+                //--------------
+                "--build-base",
+                "build/Debug",
+                //--------------
+                "--install-base",
+                "install/Debug",
+                //--------------
+                "--event-handlers",
+                "console_direct+",
+                // "console_cohesion+",
+                //--------------
+                "--cmake-args",
+                "-DCMAKE_CXX_STANDARD=20",
+                "-DCMAKE_BUILD_TYPE=Debug",
+                "-DCMAKE_C_COMPILER=/usr/local/gcc-15/bin/gcc",
+                "-DCMAKE_CXX_COMPILER=/usr/local/gcc-15/bin/g++"
+            ],
+            "group": {
+                "kind": "build"
+            },
+            "problemMatcher": [
+                "$colcon-gcc"
+            ],
+            "detail": "Run colcon build with specified options"
+        },
+        {
+            "label": "colcon: build (Release)",
+            "type": "shell",
+            "command": "colcon",
+            "args": [
+                "build",
+                //--------------
+                "--parallel-workers",
+                "1",
+                //--------------
+                // "--merge-install",
+                // "--symlink-install",
+                //--------------
+                "--build-base",
+                "build/Release",
+                //--------------
+                "--install-base",
+                "install/Release",
+                //--------------
+                "--event-handlers",
+                "console_direct+",
+                //--------------
+                "--cmake-args",
+                "-DCMAKE_CXX_STANDARD=20",
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DCMAKE_C_COMPILER=/usr/local/gcc-15/bin/gcc",
+                "-DCMAKE_CXX_COMPILER=/usr/local/gcc-15/bin/g++"
+            ],
+            "group": {
+                "kind": "build"
+            },
+            "problemMatcher": [
+                "$colcon-gcc"
+            ],
+            "detail": "Run colcon build with specified options"
+        },
+        {
+            "label": "colcon: build (RelWithDebInfo)",
+            "type": "shell",
+            "command": "colcon",
+            "args": [
+                "build",
+                //--------------
+                "--parallel-workers",
+                "1",
+                //--------------
+                // "--merge-install",
+                // "--symlink-install",
+                //--------------
+                "--build-base",
+                "build/RelWithDebInfo",
+                //--------------
+                "--install-base",
+                "install/RelWithDebInfo",
+                //--------------
+                "--event-handlers",
+                "console_direct+",
+                //--------------
+                "--cmake-args",
+                "-DCMAKE_CXX_STANDARD=20",
+                "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+                "-DCMAKE_C_COMPILER=/usr/local/gcc-15/bin/gcc",
+                "-DCMAKE_CXX_COMPILER=/usr/local/gcc-15/bin/g++"
+            ],
+            "group": {
+                "kind": "build"
+            },
+            "problemMatcher": [
+                "$colcon-gcc"
+            ],
+            "detail": "Run colcon build with specified options"
+        }
+    ]
+}

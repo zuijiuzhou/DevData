@@ -1,0 +1,45 @@
+{
+  
+    "ROS2.distro": "jazzy",
+    "ROS2.isolateEnvironment": false,
+    // "ROS2.rosSetupScript": "/opt/ros/jazzy/setup.bash",
+
+    // cmaketools settings
+    "cmake.buildDirectory": "${workspaceFolder}/build_clang",
+    "cmake.installPrefix":  "${workspaceFolder}/install_clang",
+
+    // c_cpp settings
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+
+    // clangd settings
+    "clangd.enable": true,
+    "clangd.path": "clangd-20",
+    "clangd.arguments": [
+        "--header-insertion=never", // 不自动插入 include
+        "--clang-tidy", // 开启 clang-tidy 代码检查
+        "--completion-style=detailed", // 详细补全信息
+        "--background-index", // 后台增量索引
+        "--cross-file-rename" // 支持跨文件重命名
+    ],
+    "clangd.enableCodeCompletion": true,
+    "clangd.enableHover": true,
+
+    // vscode settings
+    "terminal.integrated.profiles.linux": {
+        "bash": {
+            "path": "/bin/bash",
+            "args": [
+                "--rcfile",
+                "${workspaceFolder}/.vscode/bashinit.sh",
+                "-i",  // 启动交互式shell，避免bashinit.sh无法完整执行
+            ]
+        }
+    },
+    "terminal.integrated.defaultProfile.linux": "bash",
+
+    "files.autoGuessEncoding": true,
+    "files.associations": {
+        "*.ui": "xml"
+    }
+}

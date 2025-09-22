@@ -23,5 +23,5 @@ sudo  colcon build --build-base build/dbg --install-base install/dbg --merge-ins
 # 初始化ros依赖
 sudo-E rosdep init
 
-sudo cp /opt/opensrc/ros2_jazzy/install/lib/librviz_common.so ./librviz_common.so
-sudo cp /opt/opensrc/ros2_jazzy/install/lib/libinteractive_markers.so ./libinteractive_markers.so
+sudo cp /opt/opensrc/ros/jazzy/install/rel/lib/librviz_common.so ./librviz_common.so
+sudo cp /opt/opensrc/ros/jazzy/install/rel/lib/libinteractive_markers.so ./libinteractive_markers.so

@@ -1,0 +1,1 @@
+ldd /opt/iPlan/bin/planner | grep -v "not" | awk '{print $1}' | sed 's/\.so.*//' >> /opt/sys_deps.txt

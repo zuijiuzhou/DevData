@@ -1,0 +1,10 @@
+# 撤销最新的一次commit
+git reset --soft HEAD~1  #不修改暂存区与工作区
+git reset --mixed HEAD~1 #重置暂存区，不修改工作区
+git reset --hard HEAD~1  #重置暂存区，重置工作区
+git reset --merge HEAD~1 #重置暂存区，与工作区未暂存的修改合并，冲突时退出
+git reset --keep HEAD~1
+
+git branch -D branch_name 
+git branch -m new_name
+git branch -l -a 

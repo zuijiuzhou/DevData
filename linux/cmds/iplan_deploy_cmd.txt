@@ -1,0 +1,10 @@
+wsl --unregister Ubuntu2404
+
+# 镜像导入
+wsl --import Ubuntu2404 d:\vms\wsl\Ubuntu2404 ubuntu2404_xxxx.tar --version 2
+# 设置默认
+wsl --set-default Ubuntu2404
+# 拷贝资源到用户目录
+wsl -d Ubuntu2404 -e bash -ic 'cp $(wslpath "C:\Users\DELL\Downloads\vision3d-iplan-0.0.02.251105-amd64.deb") ~/'
+wsl -d Ubuntu2404 -e bash -ic 'sudo apt -f install ~/vision3d-iplan-0.0.02.251105-amd64.deb'
+wsl -d Ubuntu2404 -e bash -ic 'source /opt/iPlan/setup.bash && /opt/iPlan/bin/planner'

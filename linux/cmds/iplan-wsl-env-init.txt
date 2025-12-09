@@ -1,0 +1,52 @@
+####sudo apt install python3-packaging
+####sudo apt install libspdlog1.12
+####sudo apt install liblttng-ust1
+####sudo apt install libopencv-core406t64
+
+sudo mkdir -p /usr/share/keyrings
+sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
+     -o /usr/share/keyrings/ros-archive-keyring.gpg
+	 
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] \
+http://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu noble main" \
+| sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+
+####sudo apt install libfcl0.7
+sudo apt install ros-jazzy-ros-core
+sudo apt install ros-jazzy-rviz-common
+sudo apt install ros-jazzy-rviz-default-plugins
+sudo apt install ros-jazzy-warehouse-ros
+sudo apt install ros-jazzy-kdl-parser
+sudo apt install ros-jazzy-srdfdom
+sudo apt install ros-jazzy-ruckig
+sudo apt install ros-jazzy-rsl
+sudo apt install ros-jazzy-moveit-msgs
+sudo apt install ros-jazzy-controller-manager
+sudo apt install ros-jazzy-robot-state-publisher
+sudo apt install ros-jazzy-stomp
+sudo apt install ros-jazzy-launch-param-builder
+sudo apt install ros-jazzy-ompl
+#####sudo apt install ros-jazzy-ros2-control
+sudo apt install ros-jazzy-joint-state-broadcaster
+sudo apt install ros-jazzy-joint-trajectory-controller
+sudo apt install ros-jazzy-tf2-eigen-kdl
+sudo apt install ros-jazzy-geometric-shapes
+
+####sudo apt install libomp5-18
+####sudo apt install libfreeimage3
+
+####sudo apt install libboost-serialization1.83.0
+####sudo apt install libboost-regex1.83.0
+####sudo apt install libboost-iostreams1.83.0
+####sudo apt install libboost-chrono1.83.0
+####sudo apt install libboost-program-options1.83.0
+####sudo apt install liborocos-kdl1.5
+
+sudo mkdir -p /usr/local/share/fonts/Alibaba-PuHuiTi
+sudo cp *.ttf /usr/local/share/fonts/Alibaba-PuHuiTi/
+sudo fc-cache -fv
+
+sudo dpkg-divert --remove --rename   --divert /opt/ros/jazzy/lib/librviz_common.so.orig   /opt/ros/jazzy/lib/librviz_common.so
+sudo dpkg-divert --remove --rename   --divert /opt/ros/jazzy/lib/libinteractive_markers.so.orig   /opt/ros/jazzy/lib/libinteractive_markers.so
+
+

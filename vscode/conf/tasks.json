@@ -14,30 +14,39 @@
                 "--parallel-workers",
                 "1",
                 //--------------
-                // "--merge-install",
+                "--merge-install",
                 // "--symlink-install",
                 //--------------
                 "--build-base",
                 "build/Debug",
                 //--------------
                 "--install-base",
-                "install/Debug",
+                "install",
                 //--------------
                 "--event-handlers",
                 "console_direct+",
                 // "console_cohesion+",
                 //--------------
                 "--cmake-args",
+                "-G",
+                "Ninja",
+                "-DIPLAN_ENABLE_BREAKPAD=ON",
+                // "-DIPLAN_ENABLE_AUTO_TESTS=ON",
                 "-DCMAKE_CXX_STANDARD=20",
                 "-DCMAKE_BUILD_TYPE=Debug",
-                "-DCMAKE_C_COMPILER=/usr/local/gcc-15/bin/gcc",
-                "-DCMAKE_CXX_COMPILER=/usr/local/gcc-15/bin/g++"
+                // "-DCMAKE_C_COMPILER=/usr/local/gcc-15/bin/gcc",
+                // "-DCMAKE_CXX_COMPILER=/usr/local/gcc-15/bin/g++",
+                "-DCMAKE_C_COMPILER=clang-18",
+                "-DCMAKE_CXX_COMPILER=clang++-18",
+                "-DIPLAN_BUILD_NUM=${config:iplan.build.num}",
+                "-DIPLAN_BUILD_TESTS=OFF"
             ],
             "group": {
-                "kind": "build"
+                "kind": "build",
+                // "isDefault": true
             },
             "problemMatcher": [
-                "$colcon-gcc"
+                "$gcc"
             ],
             "detail": "Run colcon build with specified options"
         },
@@ -51,29 +60,35 @@
                 "--parallel-workers",
                 "1",
                 //--------------
-                // "--merge-install",
+                "--merge-install",
                 // "--symlink-install",
                 //--------------
                 "--build-base",
                 "build/Release",
                 //--------------
                 "--install-base",
-                "install/Release",
+                "install",
                 //--------------
                 "--event-handlers",
                 "console_direct+",
                 //--------------
                 "--cmake-args",
+                "-G",
+                "Ninja",
+                "-DIPLAN_ENABLE_BREAKPAD=ON",
                 "-DCMAKE_CXX_STANDARD=20",
                 "-DCMAKE_BUILD_TYPE=Release",
-                "-DCMAKE_C_COMPILER=/usr/local/gcc-15/bin/gcc",
-                "-DCMAKE_CXX_COMPILER=/usr/local/gcc-15/bin/g++"
+                // "-DCMAKE_C_COMPILER=/usr/local/gcc-15/bin/gcc",
+                // "-DCMAKE_CXX_COMPILER=/usr/local/gcc-15/bin/g++",
+                "-DCMAKE_C_COMPILER=clang-18",
+                "-DCMAKE_CXX_COMPILER=clang++-18",
+                "-DIPLAN_BUILD_NUM=${config:iplan.build.num}"
             ],
             "group": {
                 "kind": "build"
             },
             "problemMatcher": [
-                "$colcon-gcc"
+                "$gcc"
             ],
             "detail": "Run colcon build with specified options"
         },
@@ -87,31 +102,65 @@
                 "--parallel-workers",
                 "1",
                 //--------------
-                // "--merge-install",
+                "--merge-install",
                 // "--symlink-install",
                 //--------------
                 "--build-base",
                 "build/RelWithDebInfo",
                 //--------------
                 "--install-base",
-                "install/RelWithDebInfo",
-                //--------------
-                "--event-handlers",
-                "console_direct+",
+                "install",
+                // //--------------
+                // "--event-handlers",
+                // "console_direct+",
                 //--------------
                 "--cmake-args",
+                "-G",
+                "Ninja",
+                "-DIPLAN_ENABLE_BREAKPAD=ON",
                 "-DCMAKE_CXX_STANDARD=20",
-                "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-                "-DCMAKE_C_COMPILER=/usr/local/gcc-15/bin/gcc",
-                "-DCMAKE_CXX_COMPILER=/usr/local/gcc-15/bin/g++"
+                "-DCMAKE_BUILD_TYPE=Release",
+                // "-DCMAKE_C_COMPILER=/usr/local/gcc-15/bin/gcc",
+                // "-DCMAKE_CXX_COMPILER=/usr/local/gcc-15/bin/g++",
+                "-DCMAKE_C_COMPILER=clang-18",
+                "-DCMAKE_CXX_COMPILER=clang++-18",
+                "-DIPLAN_BUILD_NUM=${config:iplan.build.num}"
             ],
             "group": {
                 "kind": "build"
             },
             "problemMatcher": [
-                "$colcon-gcc"
+                "$gcc"
             ],
             "detail": "Run colcon build with specified options"
+        }
+        // ,
+        // {
+        //     "label": "gprof: generate",
+        //     "type": "shell",
+        //     "command": "gprof",
+        //     "args": [
+        //         "${workspaceFolder}/install/bin/planner",
+        //         "gmon.out>${workspaceFolder}/.gprof/report.txt"
+        //     ],
+        //     "group": {
+        //         "kind": "none"
+        //     },
+        //     "detail": "Run colcon build with specified options"
+        // }        
+        ,
+        {
+            "label": "bash: pack deb",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/pack_deb/pack.sh",
+            "args": [
+
+            ],
+            "dependsOn":["colcon: build (Release)"],
+            "group": {
+                "kind": "build"
+            },
+            "detail": "build deb package."
         }
     ]
 }

@@ -2,16 +2,17 @@
 .SYNOPSIS
 将指定的 .deb 包安装到选定的 WSL (Windows Subsystem for Linux) 实例中。
 #>
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+Write-Host "iPlan自动化测量路径规划软件安装工具" -ForegroundColor Cyan
+Write-Host "脚本版本：1.2" -ForegroundColor Cyan
+Write-Host "Pwsh版本：$($PSVersionTable.PSVersion.ToString())($($PSVersionTable.PSEdition))" -ForegroundColor Cyan
+
+Import-Module $PSScriptRoot\deb_install_tool.psm1
 
 # ==============================================
 # 步骤 1：检查 WSL 是否启用
 # ==============================================
-
-Import-Module $PSScriptRoot\deb_install_tool.psm1 -Verbose
-
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-
-Write-Host "PowerShell版本：$($PSVersionTable.PSVersion.ToString())($($PSVersionTable.PSEdition))"
 
 Write-Host "`n==============================================" -ForegroundColor Cyan
 Write-Host "正在检查 WSL (Windows Subsystem for Linux) 是否启用..." -ForegroundColor Cyan
@@ -19,17 +20,19 @@ Write-Host "==============================================`n" -ForegroundColor C
 
 
 try {
-    $wsl_output = $(wsl --list)
-    if ($wsl_output) {
+    $wsl_output = $(wsl -e uname)
+    if ($LASTEXITCODE -eq 0) {
         Write-Host "WSL 已安装" -ForegroundColor Green
+		wsl --status
     }
     else {
-        Write-Host "WSL 未安装" -ForegroundColor Red
+		wsl --status
+        Write-Host "WSL 未正确安装，请重新安装WSL后再试" -ForegroundColor Red
         exit 1
     }
 }
 catch {
-    Write-Host "WSL 未安装" -ForegroundColor Red
+    Write-Host "WSL 未安装，请先安装WSL后再试" -ForegroundColor Red
     exit 1
 }
 
@@ -39,7 +42,7 @@ catch {
 # ==============================================
 
 Write-Host "`n==============================================" -ForegroundColor Cyan
-Write-Host "`获取并验证deb文件"
+Write-Host "`获取并验证deb文件" -ForegroundColor Cyan
 Write-Host "`==============================================" -ForegroundColor Cyan
 
 $deb_file = ""
@@ -109,7 +112,7 @@ if (-not $wsl_dists -or $wsl_dists.Count -eq 0) {
 $wsl_dist_idx = 1
 
 # 显示带编号的实例列表（优化格式，确保编号连续）
-Write-Host "已安装的 WSL 实例：" -ForegroundColor Green
+Write-Host "检测到已安装的 WSL 实例：" -ForegroundColor Yellow
 for ($i = 0; $i -lt $wsl_dists.Count; $i++) {
     # $wsl_output = wsl -d $wsl_dists[$i] -- bash -lc "which iPlan" 2>$null | Out-String
     $wsl_output = $null
@@ -127,21 +130,22 @@ for ($i = 0; $i -lt $wsl_dists.Count; $i++) {
 # ==============================================
 Write-Host "`n==============================================" -ForegroundColor Cyan
 
-
 if ($wsl_dists.Count -gt 1) {
-    $wsl_dist_idx = Read-Host "请输入WSL实例编号 (默认为 $wsl_dist_idx)"
-}
+    do {
+        $input_wsl_dist_idx = Read-Host "请输入WSL实例编号 (默认为 $wsl_dist_idx)"
 
-# 处理空输入（默认选择第一个实例）
-if ([string]::IsNullOrEmpty($wsl_dist_idx)) {
-    $wsl_dist_idx = 1
-}
+        if ([string]::IsNullOrWhiteSpace($input_wsl_dist_idx)) {
+            break
+        }
 
-# 验证输入有效性（必须是数字且在范围内）
-if (-not [int]::TryParse($wsl_dist_idx, [ref]$null) -or [int]$wsl_dist_idx -lt 1 -or [int]$wsl_dist_idx -gt $wsl_dists.Count) {
-    Write-Host "`n错误：无效的序号！请输入 1~$($wsl_dists.Count) 之间的数字。" -ForegroundColor Red
-    Read-Host "`n按 Enter 键退出"
-    exit 1
+        $parsed_wsl_dist_idx = 0
+        if ([int]::TryParse($input_wsl_dist_idx, [ref]$parsed_wsl_dist_idx) -and $parsed_wsl_dist_idx -ge 1 -and $parsed_wsl_dist_idx -le $wsl_dists.Count) {
+            $wsl_dist_idx = $parsed_wsl_dist_idx
+            break
+        }
+
+        Write-Host "`n错误：无效的序号！请输入 1~$($wsl_dists.Count) 之间的数字。" -ForegroundColor Red
+    } while ($true)
 }
 
 # 根据序号获取选中的实例名（数组索引从 0 开始，所以减 1）
@@ -178,19 +182,21 @@ if ([string]::IsNullOrEmpty($confirm) -or $confirm.Trim().ToUpper() -eq 'Y') {
     # 检查安装结果（$LASTEXITCODE 是外部命令的退出码，0 表示成功）
     if ($LASTEXITCODE -eq 0) {
         Write-Host "`n==============================================" -ForegroundColor Cyan
-        Write-Host ".deb 包安装成功！" -ForegroundColor Green
+        Write-Host "iPlan自动化测量路径规划软件安装成功！" -ForegroundColor Green
 		
         $start_lnk_dir = Join-Path -Path $HOME -ChildPath "AppData\Roaming\Microsoft\Windows\Start Menu\Programs\$wsl_dist"
 		
         $is_lnk_found = $false
 
-        if (Test-Path "$start_lnk_dir") {
+		# 不拷贝wsl生成的快捷方式
+        if ($false -and (Test-Path "$start_lnk_dir")) {
             $start_lnks = Get-ChildItem -Path $start_lnk_dir -Filter *.lnk -File | Where-Object { $_.Name -like "*iPlan自动化测量路径规划软件*" }
 
             if ($start_lnks.Count -gt 0) {
                 $start_lnk = $start_lnks | Select-Object -First 1
                 $desktop_dir = [Environment]::GetFolderPath("Desktop")
-                $desktop_lnk = Join-Path -Path $desktop_dir -ChildPath $start_lnk.Name
+                $desktop_lnk_name = "{0}({1}){2}" -f $start_lnk.BaseName, $wsl_dist, $start_lnk.Extension
+                $desktop_lnk = Join-Path -Path $desktop_dir -ChildPath $desktop_lnk_name
 
                 Copy-Item -Path $start_lnk.FullName -Destination $desktop_lnk -Force
                 $is_lnk_found = $true
@@ -222,8 +228,8 @@ if ([string]::IsNullOrEmpty($confirm) -or $confirm.Trim().ToUpper() -eq 'Y') {
 
             # 当前用户数据目录
             $appdata_roaming = [Environment]::GetFolderPath([Environment+SpecialFolder]::ApplicationData)
-            $iplan_user_data_dir = Join-Path $appdata_roaming "vision3d/iPlan"
-            $iplan_user_data_icon_dir = Join-Path $iplan_user_data_dir "assets/icon"
+            $iplan_user_data_dir = Join-Path $appdata_roaming "Vision3D/iPlan"
+            $iplan_user_data_icon_dir = Join-Path $iplan_user_data_dir "assets/icons"
             $iplan_icon_file_png = Join-Path $iplan_user_data_icon_dir "app-icon.png"
             $iplan_icon_file_ico = Join-Path $iplan_user_data_icon_dir "app-icon.ico"
             $iplan_icon_file_wsl = wsl -e wslpath -a "$iplan_icon_file_png"
@@ -244,7 +250,8 @@ if ([string]::IsNullOrEmpty($confirm) -or $confirm.Trim().ToUpper() -eq 'Y') {
             ConvertPngToIco "$iplan_icon_file_png" "$iplan_icon_file_ico"
             
             # 桌面快捷方式路径
-            $shortcut_path = "$env:USERPROFILE\Desktop\$desktop_content_name($wsl_dist).lnk"
+            $shortcut_name = "{0}({1}).lnk" -f $desktop_content_name, $wsl_dist
+            $shortcut_path = Join-Path -Path "$env:USERPROFILE\Desktop" -ChildPath $shortcut_name
 
             # 创建 WScript.Shell COM 对象
             $WshShell = New-Object -ComObject WScript.Shell

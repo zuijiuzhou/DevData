@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "inputs": [
         {
-            "id":"pickBuildType",
+            "id": "pickBuildType",
             "type": "pickString",
             "description": "Select build type to debug.",
             "options": [
@@ -15,38 +15,31 @@
     ],
     "configurations": [
         {
-            "name": "launch(lldb)",
-            // need CodeLLDB拓展
-            "type": "lldb",
-            "request": "launch",
-            "program": "/bin/bash",
-            "stopOnEntry": false,
-            "console": "integratedTerminal",
-            "args": [
-                "-c",
-                "source ${workspaceFolder}/install/${input:pickBuildType}/setup.bash && ${workspaceFolder}/install/${input:pickBuildType}/view_planner/lib/view_planner/planner"
-            ],
-            "cwd": "${workspaceFolder}",
-            "initCommands": [
-                "command script import /usr/lib/llvm-20/lib/python3.12/site-packages/lldb/formatters/__init__.py",
-                "command script import /usr/lib/llvm-20/lib/python3.12/site-packages/lldb/formatters/cpp/__init__.py",
-                //"command script import ${env:HOME}/qtlldb/QtFormatters.py",
-                //"command source ${env:HOME}/qtlldb/QtFormatters.lldb"
-                // "settings set target.load-cwd-lldbinit true",
-                // "command script import ${env:HOME}/.lldb/qt5_formatters"
-                "command source ${env:HOME}/.lldbinit",
-                // "settings set stop-at-entry false"
+            "name": "attach(gdb) ",
+            "type": "cppdbg",
+            "request": "attach",
+            "program": "/opt/iPlan/bin/planner",
+            "processId": "${command:pickProcess}",
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
             ]
         },
         {
             "name": "launch(gdb)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "/bin/bash",
-            "args": [
-                "-c",
-                "source ${workspaceFolder}/install/${input:pickBuildType}/setup.bash && ${workspaceFolder}/install/${input:pickBuildType}/view_planner/lib/view_planner/planner"
-            ],
+            "program": "${workspaceFolder}/install/bin/planner",
+            "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "externalConsole": false,
@@ -57,9 +50,40 @@
                     "description": "Enable pretty-printing for GDB",
                     "text": "-enable-pretty-printing",
                     "ignoreFailures": true
+                },
+                {
+                    "description": "Disable debuginfod",
+                    "text": "set debuginfod enabled off",
+                    "ignoreFailures": false
                 }
             ],
             "avoidWindowsConsoleRedirection": true
         },
+        {
+            "name": "launch(lldb)",
+            // need CodeLLDB拓展
+            "type": "lldb",
+            "request": "launch",
+            "program": "/bin/bash",
+            "stopOnEntry": false,
+            "console": "externalTerminal",
+            "terminal": "integrated",
+            "args": [
+                "-c",
+                "source ${workspaceFolder}/.vscode/bashinit.sh && ${workspaceFolder}/install/bin/planner"
+            ],
+            "cwd": "${workspaceFolder}",
+            // "envFile": "${workspaceFolder}/.vscode/bashinit.sh",
+            "initCommands": [
+                "command script import /usr/lib/llvm-20/lib/python3.12/site-packages/lldb/formatters/__init__.py",
+                "command script import /usr/lib/llvm-20/lib/python3.12/site-packages/lldb/formatters/cpp/__init__.py",
+                //"command script import ${env:HOME}/qtlldb/QtFormatters.py",
+                //"command source ${env:HOME}/qtlldb/QtFormatters.lldb"
+                // "settings set target.load-cwd-lldbinit true",
+                // "command script import ${env:HOME}/.lldb/qt5_formatters"
+                "command source ${env:HOME}/.lldbinit",
+                // "settings set stop-at-entry false"
+            ]
+        }
     ]
 }

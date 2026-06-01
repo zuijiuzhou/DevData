@@ -3,7 +3,7 @@
 function ConvertPngToIco ($png_file, $ico_file) {
     $bitmap = [System.Drawing.Bitmap]::FromFile($png_file)
 
-    $sizes = @(128, 256)
+    $sizes = @(32, 48, 64, 96, 128, 256)
     $bitmaps = @()
 
     foreach ($size in $sizes) {

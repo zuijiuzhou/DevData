@@ -5,7 +5,7 @@
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 Write-Host "iPlan自动化测量路径规划软件安装工具" -ForegroundColor Cyan
-Write-Host "脚本版本：1.2" -ForegroundColor Cyan
+Write-Host "脚本版本：1.3" -ForegroundColor Cyan
 Write-Host "Pwsh版本：$($PSVersionTable.PSVersion.ToString())($($PSVersionTable.PSEdition))" -ForegroundColor Cyan
 
 Import-Module $PSScriptRoot\deb_install_tool.psm1
@@ -23,10 +23,10 @@ try {
     $wsl_output = $(wsl -e uname)
     if ($LASTEXITCODE -eq 0) {
         Write-Host "WSL 已安装" -ForegroundColor Green
-		wsl --status
+        wsl --status
     }
     else {
-		wsl --status
+        wsl --status
         Write-Host "WSL 未正确安装，请重新安装WSL后再试" -ForegroundColor Red
         exit 1
     }
@@ -81,7 +81,7 @@ $deb_file = (Resolve-Path "$deb_file").ProviderPath
 # 检测是否是UNC路径
 if ($deb_file -like "\\*") {
     Write-Host "错误：不支持从UNC路径安装deb包（$deb_file），请将deb包和安装脚本拷贝到本地后再试。" -ForegroundColor Red
-    # exit 1
+    exit 1
 }
 
 Write-Host "`n已检测到 .deb 包：$deb_file" -ForegroundColor Green
@@ -188,15 +188,14 @@ if ([string]::IsNullOrEmpty($confirm) -or $confirm.Trim().ToUpper() -eq 'Y') {
 		
         $is_lnk_found = $false
 
-		# 不拷贝wsl生成的快捷方式
+        # 不拷贝wsl生成的快捷方式
         if ($false -and (Test-Path "$start_lnk_dir")) {
             $start_lnks = Get-ChildItem -Path $start_lnk_dir -Filter *.lnk -File | Where-Object { $_.Name -like "*iPlan自动化测量路径规划软件*" }
 
             if ($start_lnks.Count -gt 0) {
                 $start_lnk = $start_lnks | Select-Object -First 1
                 $desktop_dir = [Environment]::GetFolderPath("Desktop")
-                $desktop_lnk_name = "{0}({1}){2}" -f $start_lnk.BaseName, $wsl_dist, $start_lnk.Extension
-                $desktop_lnk = Join-Path -Path $desktop_dir -ChildPath $desktop_lnk_name
+                $desktop_lnk = Join-Path -Path $desktop_dir -ChildPath $start_lnk.Name
 
                 Copy-Item -Path $start_lnk.FullName -Destination $desktop_lnk -Force
                 $is_lnk_found = $true
@@ -215,7 +214,14 @@ if ([string]::IsNullOrEmpty($confirm) -or $confirm.Trim().ToUpper() -eq 'Y') {
             Write-Host "正在创建桌面快捷方式..." -ForegroundColor Cyan
 
             $desktop_file = "/usr/share/applications/vision3d-iplan.desktop"
-            $desktop_content = wsl -e cat $desktop_file
+            wsl -d $wsl_dist -- test -f $desktop_file
+            if (-not $LASTEXITCODE -eq 0) {
+                Write-Host "未找到桌面启动文件：$desktop_file" -ForegroundColor Red
+                Write-Host "桌面快捷方式创建失败" -ForegroundColor Red
+                exit 1
+            }
+
+            $desktop_content = wsl -d $wsl_dist -- cat $desktop_file
             $desktop_lines = $desktop_content -split "`n"
 
             # 遍历每行
@@ -229,14 +235,18 @@ if ([string]::IsNullOrEmpty($confirm) -or $confirm.Trim().ToUpper() -eq 'Y') {
             # 当前用户数据目录
             $appdata_roaming = [Environment]::GetFolderPath([Environment+SpecialFolder]::ApplicationData)
             $iplan_user_data_dir = Join-Path $appdata_roaming "Vision3D/iPlan"
+            $iplan_user_data_dir = Join-Path $iplan_user_data_dir $wsl_dist
             $iplan_user_data_icon_dir = Join-Path $iplan_user_data_dir "assets/icons"
             $iplan_icon_file_png = Join-Path $iplan_user_data_icon_dir "app-icon.png"
             $iplan_icon_file_ico = Join-Path $iplan_user_data_icon_dir "app-icon.ico"
-            $iplan_icon_file_wsl = wsl -e wslpath -a "$iplan_icon_file_png"
+            $iplan_icon_file_png_wsl = $iplan_icon_file_png -replace '\\', '/'
+            $iplan_icon_file_wsl = wsl -d $wsl_dist -- wslpath -a $iplan_icon_file_png_wsl
+            $iplan_icon_file_wsl = $iplan_icon_file_wsl.Trim()
+
             # 创建文件夹
             New-Item -Path $iplan_user_data_icon_dir -ItemType Directory -Force | Out-Null
             # 复制图标到Windows本地
-            wsl -e cp $desktop_content_icon $iplan_icon_file_wsl
+            wsl -d $wsl_dist -- cp $desktop_content_icon $iplan_icon_file_wsl
             # 检查创建结果
             if (-not $LASTEXITCODE -eq 0) {
                 Write-Host "复制程序图标失败：$LASTEXITCODE" -ForegroundColor Red

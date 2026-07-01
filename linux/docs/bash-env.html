@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>Linux Bash & systemd 环境变量机制总结</title>
+<style>
+body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; }
+h1, h2, h3 { color: #2c3e50; }
+code, pre { background: #f4f4f4; padding: 10px; display: block; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+th, td { border: 1px solid #ddd; padding: 8px; }
+th { background-color: #f2f2f2; }
+</style>
+</head>
+<body>
+
+<h1>📘 Linux Bash + systemd 环境变量加载机制总结</h1>
+
+<h2>一、bash 三种运行模式</h2>
+<table>
+<tr><th>模式</th><th>login</th><th>interactive</th><th>场景</th></tr>
+<tr><td>login shell</td><td>✔</td><td>⚠️</td><td>SSH / tty / bash --login</td></tr>
+<tr><td>interactive non-login</td><td>❌</td><td>✔</td><td>桌面终端 / bash</td></tr>
+<tr><td>non-interactive</td><td>❌</td><td>❌</td><td>脚本</td></tr>
+</table>
+
+<h2>二、Login shell 加载顺序</h2>
+<pre>
+/etc/profile
+   ↓
+/etc/profile.d/*.sh
+   ↓
+~/.bash_profile
+   ↓
+~/.bash_login
+   ↓
+~/.profile
+   ↓
+~/.bashrc (通常间接)
+</pre>
+
+<h2>三、Interactive shell 加载</h2>
+<pre>
+~/.bashrc
+   ↓
+/etc/bash.bashrc (通常由 bashrc source)
+</pre>
+
+<h2>四、Non-interactive shell</h2>
+<pre>
+无默认加载
+</pre>
+
+<h2>五、systemd environment.d 机制</h2>
+
+<h3>1. 文件位置</h3>
+<pre>
+/etc/environment.d/*.conf
+~/.config/environment.d/*.conf
+</pre>
+
+<h3>2. 加载方式</h3>
+<pre>
+systemd (PID 1)
+/etc/environment.d
+   ↓
+systemd --user environment generator
+   ↓
+systemd user environment
+   ↓
+session (login / GUI / WSL systemd)
+   ↓
+shell / service inheritance
+</pre>
+
+<h3>3. 特点</h3>
+<ul>
+<li>✔ systemd 机制，不属于 bash</li>
+<li>✔ 可影响 service / user session</li>
+<li>❌ 不会被 shell 直接读取</li>
+<li>⚠️ 是否进入 bash 取决于 session 继承</li>
+</ul>
+
+<h2>六、核心文件作用对照</h2>
+<table>
+<tr><th>文件/机制</th><th>作用</th><th>触发条件</th></tr>
+<tr><td>/etc/profile</td><td>系统 login 初始化</td><td>login shell</td></tr>
+<tr><td>/etc/profile.d</td><td>系统环境扩展</td><td>login shell</td></tr>
+<tr><td>~/.bash_profile</td><td>用户 login 初始化</td><td>login shell</td></tr>
+<tr><td>~/.bashrc</td><td>交互环境</td><td>interactive shell</td></tr>
+<tr><td>systemd environment.d</td><td>系统/用户环境变量</td><td>systemd session</td></tr>
+</table>
+
+<h2>七、三大环境系统对比</h2>
+
+<pre>
+systemd environment.d → session env → shell inherit
+bash login shell      → profile.d   → environment init
+bash interactive      → bashrc      → UI behavior
+</pre>
+
+<h2>八、关键总结</h2>
+
+<pre>
+login shell → /etc/profile + profile.d + user profile
+interactive → .bashrc (+ /etc/bash.bashrc)
+systemd     → environment.d (独立体系)
+script      → none
+</pre>
+
+</body>
+</html>

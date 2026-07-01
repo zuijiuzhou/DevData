@@ -31,8 +31,8 @@
             "path": "/bin/bash",
             "args": [
                 "--rcfile",
-                "${workspaceFolder}/.vscode/bashinit.sh",
-                "-i",  // 启动交互式shell，避免bashinit.sh无法完整执行
+                "${workspaceFolder}/.vscode/profile.sh",
+                "-i",  // 启动交互式shell，避免profile.sh无法完整执行
             ]
         }
     },
